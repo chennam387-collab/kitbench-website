@@ -1063,31 +1063,48 @@ updateKitBenchProfileHeader();
 $('kbMiniLoc').addEventListener('click',function(){if(!kbRead('kb-user-city',''))kbAuthScreen('register')});
 (function(){if(!KB_API_BASE)return;var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
   (function(){
-  fetch('https://kitbench-api.onrender.com/api/community/stats')
-    .then(function(response){
-      if(!response.ok) throw new Error('API error');
-      return response.json();
-    })
-    .then(function(data){
-      var n = Number(data.totalVerified);
+  fetch(
+(function () {
+  var counter = document.getElementById('memberCount');
+  var section = document.querySelector('.member-counter');
 
-      if(!Number.isFinite(n)) throw new Error('Invalid count');
+  if (!counter || !section) return;
 
-      window.kbMembers = n;
+  fetch('https://kitbench-api.onrender.com/api/community/stats', {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json'
+    },
+    cache: 'no-store'
+  })
+  .then(function (response) {
+    if (!response.ok) {
+      throw new Error('Could not load member count');
+    }
+    return response.json();
+  })
+  .then(function (data) {
+    var count = Number(data.totalVerified);
 
-      // Update the Community counter
-      var counter = document.getElementById('memberCount');
-      if(counter) counter.textContent = n.toLocaleString('en-IN');
+    if (!Number.isFinite(count) || count < 0) {
+      throw new Error('Invalid member count');
+    }
 
-      // Update the small header counter
+    window.kbMembers = count;
+    counter.textContent = count.toLocaleString('en-IN');
+
+    if (typeof kbMiniUpdate === 'function') {
       kbMiniUpdate();
-    })
-    .catch(function(error){
-      console.error('Member count error:', error);
-      var counter = document.getElementById('memberCount');
-      if(counter) counter.textContent = 'Unavailable';
-    });
+    }
+
+    section.style.display = '';
+  })
+  .catch(function (error) {
+    console.error('KitBench member count:', error);
+    section.style.display = 'none';
+  });
 })();
+
 document.querySelectorAll('[data-tool]').forEach(function(b){b.addEventListener('click',function(){kbTool(b.getAttribute('data-tool'))})});
 document.querySelectorAll('[data-tool]').forEach(function(b){b.addEventListener('click',function(){kbTool(b.getAttribute('data-tool'))})});
 
