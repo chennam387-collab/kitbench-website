@@ -333,7 +333,7 @@ html.kb-intro .kb-rail,html.kb-intro .kb-scene-name{opacity:0}
   color: #a9c2d6;
   margin: 0;
 }
-</style>
+</style>  
 <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("kb-intro")}catch(e){}</script><style>html.kb-intro{overflow:hidden}html.kb-intro body>*:not(#kbBg):not(#kbSkip):not(#kbIntroTxt):not(#kbParts):not(#kbVeil){opacity:0!important;pointer-events:none}body>*:not(#kbBg){transition:opacity 1s ease}#kbSkip{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:999px;border:1px solid #58d6bd;background:#0f1715cc;color:#e6efec;font:600 14px system-ui,sans-serif;cursor:pointer}#kbIntroTxt{position:fixed;bottom:76px;left:0;right:0;text-align:center;z-index:50;color:#58d6bd;font:600 13px system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}#kbBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .3s}[data-theme="light"] #kbBg{filter:saturate(.9) brightness(.92)}</style>
 <meta name="description" content="KitBench offers robotics kits, embedded systems projects, VLSI projects, and hands-on engineering learning kits for students. Explore educational projects and kits online.">
 <script type="application/ld+json">
@@ -1062,7 +1062,7 @@ updateKitBenchProfileHeader();
 /* Student count: the number comes from the KitBench server (GET /api/stats/users -> {"count": N}). If the server cannot supply it, no number is shown; never a made-up one. */
 $('kbMiniLoc').addEventListener('click',function(){if(!kbRead('kb-user-city',''))kbAuthScreen('register')});
 (function(){if(!KB_API_BASE)return;var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
- fetch(KB_API_BASE+'/api/stats/users',{headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){clearTimeout(tm);var n=Number(d&&(d.count!=null?d.count:d.users));if(!isFinite(n)||n<0)throw 0;
+ fetch('https://kitbench-api.onrender.com/api/community/stats',{headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){clearTimeout(tm);var n=Number(d&&(d.count!=null?d.count:d.users));if(!isFinite(n)||n<0)throw 0;
   window.kbMembers=n;$('kbUsersN').textContent=n.toLocaleString('en-IN');$('kbUsersT').textContent=n===1?'student in the marketplace':'students in the marketplace';kbMiniUpdate()}).catch(function(){clearTimeout(tm);kbMiniUpdate()})})();
 
 document.querySelectorAll('[data-tool]').forEach(function(b){b.addEventListener('click',function(){kbTool(b.getAttribute('data-tool'))})});
