@@ -1062,9 +1062,32 @@ updateKitBenchProfileHeader();
 /* Student count: the number comes from the KitBench server (GET /api/stats/users -> {"count": N}). If the server cannot supply it, no number is shown; never a made-up one. */
 $('kbMiniLoc').addEventListener('click',function(){if(!kbRead('kb-user-city',''))kbAuthScreen('register')});
 (function(){if(!KB_API_BASE)return;var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
-  fetch('https://kitbench-api.onrender.com/api/community/stats',{headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){clearTimeout(tm);var n=Number(d&&(d.count!=null?d.count:d.users));if(!isFinite(n)||n<0)throw 0;
-  window.kbMembers=n;$('kbUsersN').textContent=n.toLocaleString('en-IN');$('kbUsersT').textContent=n===1?'student in the marketplace':'students in the marketplace';kbMiniUpdate()}).catch(function(){clearTimeout(tm);kbMiniUpdate()})})();
+  (function(){
+  fetch('https://kitbench-api.onrender.com/api/community/stats')
+    .then(function(response){
+      if(!response.ok) throw new Error('API error');
+      return response.json();
+    })
+    .then(function(data){
+      var n = Number(data.totalVerified);
 
+      if(!Number.isFinite(n)) throw new Error('Invalid count');
+
+      window.kbMembers = n;
+
+      // Update the Community counter
+      var counter = document.getElementById('memberCount');
+      if(counter) counter.textContent = n.toLocaleString('en-IN');
+
+      // Update the small header counter
+      kbMiniUpdate();
+    })
+    .catch(function(error){
+      console.error('Member count error:', error);
+      var counter = document.getElementById('memberCount');
+      if(counter) counter.textContent = 'Unavailable';
+    });
+})();
 document.querySelectorAll('[data-tool]').forEach(function(b){b.addEventListener('click',function(){kbTool(b.getAttribute('data-tool'))})});
 document.querySelectorAll('[data-tool]').forEach(function(b){b.addEventListener('click',function(){kbTool(b.getAttribute('data-tool'))})});
 
